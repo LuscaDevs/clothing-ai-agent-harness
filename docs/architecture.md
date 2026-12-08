@@ -1,25 +1,37 @@
 # Harness Architecture — Clothing AI (Architecture C: Hybrid)
 
-## Design Goals
-1. **Single Source of Truth:** Eliminate ~76% instruction duplication across `clothing-ai-backend` and `clothing-ai-frontend`.
-2. **Zero Collisions:** Replace 8 colliding agent definitions (4 duplicated names) with 4 canonical agents.
-3. **Progressive Context:** Keep `always_on` and agent system prompts minimal; load protocols, checklists, and templates only when triggered.
-4. **Stack Isolation:** Allow repositories opened independently to inherit only their relevant stack Skills (`be-*` vs. `fe-*`) plus shared `gov-*` Skills.
+## Design goals
+1. One canonical set of four agents across backend and frontend workspaces.
+2. Progressive, task-relevant context rather than loading every protocol for every task.
+3. Stack isolation: backend tasks use `be-*`, frontend tasks use `fe-*`, and shared governance Skills are activated only when relevant.
+4. Least-privilege tools and explicit human approval for feature implementation.
 
-## 4-Layer Context Model
+## Context layers
 
-| Layer | Mechanism | Content | Budget |
-| :--- | :--- | :--- | :--- |
-| **1. Always-on** | `rules/clothing-ai-core.md` (`trigger: always_on`) + repo `AGENTS.md` | Critical invariants, repo map, human gate | < 800 tokens |
-| **2. Task-triggered** | `.agents/skills/*/SKILL.md` (progressive disclosure) | 8 `gov-*`, `be-*`, `fe-*` Skills + `resources/` templates | ~30–40 tok/skill in index; full body on demand |
-| **3. Repository-specific** | Local `.agents/rules/*-repo-context.md` (`glob` / `model_decision`) | Repo commands (`pytest` / `vitest`), local paths, env vars | < 400 tokens/repo |
-| **4. Reference-only** | `docs/` & `.github/memory/` via `@path` | `DESIGN.md`, `UI_BASELINE.md`, `CLOTHING_AI_PRODUCT_DISCOVERY.md`, ADRs | 0 tokens upfront |
+| Layer | Mechanism | Intended use |
+|---|---|---|
+| Always-on | `.agents/rules/clothing-ai-core.md` and applicable repo-local instructions | Critical invariants only |
+| Agent | One selected agent definition | Role, authority, task routing |
+| Task-triggered | Relevant `.agents/skills/*/SKILL.md` | Detailed domain protocol |
+| Reference | `docs/`, ADRs, project memory, templates | Read only when the task needs it |
 
-## Least-Privilege Tool Matrix
+Token figures are not guaranteed budgets. Actual injection and progressive-loading behavior depend on the Antigravity version, workspace configuration, and task. Verify the Customizations panel and actual task usage; do not infer runtime loading from this repository's folder structure.
 
-| Agent | `read_file` | `write_file` / `edit_file` | `run_command` | `search_web` | `invoke_subagent` / `manage_subagents` | `send_message` | `ask_question` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `product-owner` | Yes | Yes | No | No | Yes | Yes | Yes |
-| `ai-architect` | Yes | Yes | Yes | Yes | No | Yes | No |
-| `ai-developer` | Yes | Yes | Yes | No | No | Yes | Yes |
-| `ai-qa-reviewer` | Yes | No | Yes | No | No | Yes | No |
+## Delegation policy
+- Do not spawn agents for simple questions or work the current agent can safely complete.
+- Delegate only when specialization, independent review, or parallel independent work adds value.
+- Do not duplicate discovery. Pass compact handoffs containing goal, scope/acceptance criteria, verified findings with paths, constraints, requested output, and checks.
+- Reuse evidence when it remains valid; re-verify only changed or decision-critical details.
+- Keep independent QA for implementation/release decisions. Token savings must not bypass approval, safety, or quality gates.
+
+## Repository-specific context
+Backend and frontend repo-local rules live in their respective product repositories, not in this harness. They should contain only stack-specific commands and local paths. Do not duplicate core governance or full Skill content there.
+
+## Least-privilege tool matrix
+
+| Agent | Read | Write/edit | Run | Web | Delegate | Message/question |
+|---|---:|---:|---:|---:|---:|---:|
+| `product-owner` | Yes | Yes | No | No | Yes | Yes |
+| `ai-architect` | Yes | Yes | Yes | Yes | No | Message |
+| `ai-developer` | Yes | Yes | Yes | No | No | Yes |
+| `ai-qa-reviewer` | Yes | No | Yes | No | No | Message |

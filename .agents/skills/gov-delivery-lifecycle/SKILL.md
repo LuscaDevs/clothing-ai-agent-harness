@@ -1,56 +1,45 @@
 ---
 name: gov-delivery-lifecycle
 description: >-
-  Guides Product Owner discovery, feature proposal creation (FEAT-XXX), human
-  approval gating, multi-agent planning, implementation delegation, independent
-  QA, and final product acceptance across Clothing AI backend and frontend. Use
-  when proposing features, managing backlog, or orchestrating delivery phases.
+  Governs Clothing AI feature proposals, explicit human approval, and delivery
+  from planning through independent QA. Use for feature/change lifecycle work,
+  not for simple questions or isolated explanations.
 ---
 
-# Clothing AI — Delivery Lifecycle (7 Phases)
+# Clothing AI — Delivery Lifecycle
 
-Follow these 7 sequential phases for every feature or change request:
+Apply the phases relevant to the request; do not execute every consultation mechanically.
 
-## Phase 1 — Product Discovery
-1. Inspect existing documentation (`CLOTHING_AI_PRODUCT_DISCOVERY.md`, `docs/product/RELEASE_NOTES.md`, `docs/product/proposals/`).
-2. Identify gaps, user/business value, and avoid redundant features.
-3. Consult `ai-architect` for technically significant opportunities.
+## 1. Discovery and proposal
+1. Inspect relevant existing product docs and implementation; identify user value, constraints, and duplication.
+2. Create a `FEAT-XXX` proposal with problem, rationale, scope, functional requirements, testable acceptance criteria, priority, dependencies, and Definition of Done.
+3. Consult the Architect only for material technical uncertainty (architecture, AI/provider, persistence, security, performance, shared contracts, or cross-repo design). Consult QA before implementation only if acceptance testability or a material quality risk is unclear.
+4. Save using [feat-proposal-template.md](./resources/feat-proposal-template.md) in the affected product repository.
+5. Present the proposal and STOP.
 
-## Phase 2 — Feature Proposal
-1. Assign a unique ID (`FEAT-XXX`).
-2. Define problem, rationale, proposed solution, business value, functional requirements, and testable acceptance criteria (plus User Story with ID, Title, Business context, `As a / I want / So that`, Priority, Dependencies, DoD).
-3. Consult `ai-architect` on feasibility and `ai-qa-reviewer` on testability/risks.
-4. Save proposal using [feat-proposal-template.md](./resources/feat-proposal-template.md) to `docs/product/proposals/FEAT-XXX.md` in the affected repo(s).
-5. Present proposal to the user and **STOP**. Never start implementation here.
+## 2. Human approval gate
+Implementation requires the user's explicit `APROVAR FEAT-XXX`. Also support `REJEITAR FEAT-XXX`, `ADIAR FEAT-XXX`, and `REVISAR FEAT-XXX`. Questions, silence, or discussion are never approval.
 
-## Phase 3 — Human Approval Gate
-Wait for explicit user decision:
-- `APROVAR FEAT-XXX`
-- `REJEITAR FEAT-XXX` (record decision and rationale)
-- `ADIAR FEAT-XXX` (preserve proposal without implementation)
-- `REVISAR FEAT-XXX`
+## 3. Technical planning
+After approval, involve the Architect when material design or contract decisions exist. Ask the Developer for implementation risks/effort when useful. Escalate any separately approval-worthy architecture change before implementation.
 
-Silence, questions, or requests for explanation are **NOT** approval.
+## 4. Implementation
+Delegate approved scope to the Developer with a compact handoff:
+- proposal path and acceptance criteria;
+- approved boundaries and relevant Architect decisions;
+- verified findings with source paths (not copied source files);
+- target repository and required tests.
+Split backend/frontend agents only when their work can proceed independently. Avoid parallel agents on overlapping files or investigations.
 
-## Phase 4 — Technical Planning
-After `APROVAR FEAT-XXX`:
-1. Delegate to `ai-architect` for detailed design and affected contracts.
-2. Have `ai-developer` review effort and implementation risks.
-3. Present any major architectural change requiring separate approval.
+## 5. Independent QA
+Before release, delegate a read-only diff review to QA. Supply changed paths, acceptance criteria, test results, and known limitations. QA runs focused and relevant broader checks. If it returns `REQUEST CHANGES`, return only the findings and affected context to the Developer, then repeat QA on the new diff.
 
-## Phase 5 — Implementation
-Delegate directly to `ai-developer` via `invoke_subagent` with:
-- Proposal path (`docs/product/proposals/FEAT-XXX.md`), acceptance criteria, and Architect's design.
-- Target repo(s) (`clothing-ai-backend`, `clothing-ai-frontend`, or separate subagents per repo for full-stack).
-- Directive to edit files on disk, run real tests, and adhere to Definition of Done.
+## 6. Product acceptance
+Verify each acceptance criterion against QA evidence. Update the proposal status and only the docs/ADRs/context required by the actual change. Deliver a concise final report with test evidence and residual risks.
 
-## Phase 6 — Independent QA
-Delegate directly to `ai-qa-reviewer` via `invoke_subagent` to inspect `git diff`, run real test suites (`pytest` / `npm run build && npm run lint && npm test`), and validate acceptance criteria.
-If QA returns `REQUEST CHANGES`, return to `ai-developer` and repeat QA.
-
-## Phase 7 — Product Acceptance
-Verify every acceptance criterion against QA evidence. When met:
-- Update `docs/product/proposals/FEAT-XXX.md` (status, date, QA verdict).
-- Update `README.md` / `backend/README.md` / `docs/product/RELEASE_NOTES.md` / `docs/qa/FEAT-XXX-homologacao.md` as applicable.
-- Ensure `ai-architect` ADRs (`docs/architecture/decisions/ADR-XXX-*.md`) and `.github/memory/project-context.md` (backend) are updated.
-- Deliver final report to the user.
+## Delegation efficiency
+- No subagent for questions, explanations, or tasks the current agent can safely complete.
+- Do not request the same analysis from multiple agents.
+- Reuse verified results; pass paths and concise findings rather than entire conversation history.
+- Parallelize only independent work with distinct outputs. Prefer sequential delegation when one agent's result is an input to another.
+- Do not skip Architect or independent QA when the risk and scope require them merely to save tokens.
