@@ -73,6 +73,16 @@ Não incluir transcrições completas, logs extensos ou conteúdo integral de do
 - Aprovação necessária:
 ```
 
+### 3.4 Continuidade de modelo e sessão
+
+Quando a seleção de modelo estiver sob controle do usuário, manter o mesmo modelo durante a conversa. A telemetria apresentada no diagnóstico mostrou cache misses após alternâncias Neon/Hydrogen; isso justifica uma política operacional conservadora, mas não prova por si só o mecanismo interno do cache.
+
+- Não alternar modelo dentro de uma conversa já acima de aproximadamente 30K tokens de contexto acumulado.
+- Se planejamento e implementação exigirem modelos diferentes, concluir o planejamento com um handoff compacto e iniciar uma nova sessão para implementação.
+- Usar marcos naturais e, como alerta operacional, revisar a necessidade de handoff ao redor de 100K–150K tokens de contexto ativo.
+- Esses valores são heurísticas derivadas do perfil observado, não limites oficiais do Antigravity, do modelo ou do provedor.
+- O harness não consegue impor troca de sessão, TTL, cache KV ou compactação automática; a regra orienta o fluxo humano/agente.
+
 ## 4. Política de delegação e subagentes
 
 - Delegar somente quando houver especialização necessária, revisão independente ou tarefas realmente independentes.
