@@ -13,4 +13,5 @@ description: "Invariantes críticas e mapa mínimo dos repositórios Clothing AI
   3. **CAG:** não introduzir Qdrant, embeddings ou busca vetorial sem aprovação arquitetural explícita.
   4. **Catálogo:** não inventar atributos; diferenciar fatos catalogados de sugestões da IA.
   5. **Evidência:** não declarar validação sem testes reais; distinguir mocks de integrações reais.
+  6. **Autor Git:** antes de commitar, garanta que `user.name`/`user.email` locais correspondam ao dono do repo (nunca use o padrão da VM `Antigravity <noreply@github.com>`).
 - **Contexto sob demanda:** consulte o contexto específico do backend, a arquitetura Tailwind do frontend e propostas/ADRs somente quando a tarefa exigir.
