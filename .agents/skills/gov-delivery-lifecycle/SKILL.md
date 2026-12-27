@@ -39,7 +39,15 @@ Verify each acceptance criterion against QA evidence. Update the proposal status
 
 ## Delegation efficiency
 - No subagent for questions, explanations, or tasks the current agent can safely complete.
-- Do not request the same analysis from multiple agents.
-- Reuse verified results; pass paths and concise findings rather than entire conversation history.
-- Parallelize only independent work with distinct outputs. Prefer sequential delegation when one agent's result is an input to another.
-- Do not skip Architect or independent QA when the risk and scope require them merely to save tokens.
+- Delegate bounded work with distinct deliverables; include exact target paths/line ranges when known, verified findings, constraints, acceptance criteria, and checks.
+- Do not delegate broad repository discovery when a focused file/contract inspection will answer the question.
+- Never ask multiple agents to repeat the same investigation. Reuse findings while the underlying commit/state is unchanged.
+- Start independent discovery early enough to avoid keeping a large, idle parent thread waiting on serial delegation. Parallelize independent tasks in one batch when safe; do not parallelize dependent work or concurrent edits to overlapping files.
+- Default to at most two concurrent subagents. A third or larger fan-out requires explicit justification of independence and expected value.
+- Keep the parent/orchestrator focused on decisions, dependencies, approvals, and consolidation; do not duplicate the delegated analysis in the parent thread.
+- Keep model selection stable within a conversation when user-controlled. If planning and implementation require different models, create a new implementation session from a compact handoff instead of switching models in an accumulated thread.
+- At natural phase boundaries, or when active context approaches roughly 100K–150K tokens, assess a handoff. This is an operational checkpoint, not a provider limit or an instruction to discard context automatically.
+- Do not trade away approval, security, evidence, or independent QA to reduce token consumption.
+
+## Session handoff
+Use [handoff-template.md](./resources/handoff-template.md) when a phase boundary, model change, long pause, or context growth makes a new session preferable. The handoff must preserve approved scope, decisions, evidence, changed paths, exact validation, open risks, next action, and approval state. The receiving session should not repeat discovery unless the referenced state/evidence has changed.

@@ -21,4 +21,5 @@ Centralized, progressive-context agent harness for **Clothing AI** (`clothing-ai
 - [Architecture & Progressive Context](docs/architecture.md)
 - [Installation & Onboarding](docs/onboarding.md)
 - [Validation Playbook](docs/validation-playbook.md)
+- [Agent Context & Token Optimization (TECH-002)](docs/agent-context-optimization.md)
 - [Changelog](CHANGELOG.md)
